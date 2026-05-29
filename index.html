@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Dessert Delight | Interactive Cart</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #fef7e8;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      color: #2e241f;
+      padding: 2rem 1.5rem;
+    }
+
+    /* main two‑column layout */
+    .dashboard {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* desserts grid */
+    .menu-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 1.8rem;
+      color: #3b2a24;
+      border-left: 6px solid #e9a87c;
+      padding-left: 1rem;
+    }
+
+    .desserts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* dessert card */
+    .dessert-card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.2rem 1.4rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      border: 1px solid #f3e5d8;
+    }
+
+    .dessert-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.08);
+      border-color: #eedbcb;
+    }
+
+    .dessert-category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      color: #b87c4f;
+      background: #fef1e6;
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      margin-bottom: 0.8rem;
+    }
+
+    .dessert-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: #2c1f1a;
+    }
+
+    .dessert-price {
+      font-weight: 600;
+      color: #c27e4a;
+      font-size: 1.2rem;
+      margin: 0.5rem 0 1rem 0;
+    }
+
+    .add-btn {
+      background: #2e241f;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 0.75rem 0;
+      font-weight: 600;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .add-btn:hover {
+      background: #4f3429;
+      transform: scale(0.98);
+    }
+
+    /* cart panel */
+    .cart-panel {
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.6rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 1.5rem;
+      border: 1px solid #f3e2d2;
+    }
+
+    .cart-header {
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #f7e5d8;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .cart-header span:first-child {
+      color: #38261f;
+    }
+
+    .cart-badge {
+      background: #e9a87c;
+      color: #2e241f;
+      border-radius: 40px;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .cart-items-list {
+      max-height: 460px;
+      overflow-y: auto;
+      margin-bottom: 1.2rem;
+      padding-right: 4px;
+    }
+
+    .cart-item {
+      background: #fefaf7;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #e9a87c;
+      transition: 0.1s;
+    }
+
+    .cart-item-info {
+      flex: 2;
+    }
+
+    .cart-item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-meta {
+      font-size: 0.75rem;
+      color: #8b6c58;
+      margin-top: 4px;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff3ea;
+      padding: 5px 8px;
+      border-radius: 60px;
+    }
+
+    .cart-item-actions button {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 26px;
+      height: 26px;
+      border-radius: 30px;
+      transition: 0.1s;
+      color: #5e3c2b;
+    }
+
+    .cart-item-actions button:hover {
+      background: #e9cdb7;
+    }
+
+    .cart-item-qty {
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .cart-item-price {
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-width: 60px;
+      text-align: right;
+      color: #c0612e;
+    }
+
+    .empty-cart-msg {
+      text-align: center;
+      color: #bbaa9b;
+      padding: 2rem 0;
+      font-size: 0.9rem;
+    }
+
+    .cart-summary {
+      border-top: 1px solid #efddcf;
+      padding-top: 1rem;
+      margin-top: 0.4rem;
+    }
+
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #2e241f;
+      margin: 0.5rem 0 0.6rem;
+    }
+
+    .carbon-note {
+      background: #ecf7ed;
+      border-radius: 60px;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.75rem;
+      color: #2c6e2c;
+      text-align: center;
+      margin: 1rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .confirm-btn {
+      background: #2e6b2f;
+      width: 100%;
+      border: none;
+      padding: 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .confirm-btn:hover {
+      background: #1f5420;
+      transform: scale(0.99);
+    }
+
+    /* small responsive */
+    @media (max-width: 820px) {
+      body {
+        padding: 1rem;
+      }
+      .dashboard {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+      }
+      .cart-panel {
+        position: static;
+      }
+    }
+
+    button {
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <!-- LEFT: Desserts menu -->
+  <div class="menu-section">
+    <h1>🍰 Desserts</h1>
+    <div class="desserts-grid" id="dessertsGrid"></div>
+  </div>
+
+  <!-- RIGHT: Shopping Cart Panel -->
+  <div class="cart-panel">
+    <div class="cart-header">
+      <span>🛒 Your Cart</span>
+      <span class="cart-badge" id="cartItemCount">0</span>
+    </div>
+    <div id="cartItemsContainer" class="cart-items-list">
+      <div class="empty-cart-msg">Your cart feels light — add some sweets ✨</div>
+    </div>
+    <div class="cart-summary">
+      <div class="order-total-row">
+        <span>Order Total</span>
+        <span id="orderTotalPrice">$0.00</span>
+      </div>
+      <div class="carbon-note">
+        🌱 This is a carbon-neutral delivery
+      </div>
+      <button class="confirm-btn" id="confirmOrderBtn">✔ Confirm Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA (exact match to design) ----------
+  const dessertsCatalog = [
+    { id: "waffle", name: "Waffle with Berries", category: "Waffle", price: 6.50 },
+    { id: "creme_brulee", name: "Vanilla Bean Creme Brûlée", category: "Creme Brûlée", price: 7.00 },
+    { id: "macaron", name: "Macaron Mix of Five", category: "Macaron", price: 8.00 },
+    { id: "tiramisu", name: "Classic Tiramisu", category: "Tiramisu", price: 5.50 },
+    { id: "baklava", name: "Pistachio Baklava", category: "Baklava", price: 4.00 },
+    { id: "pie", name: "Lemon Meringue Pie", category: "Pie", price: 5.00 },
+    { id: "cake", name: "Red Velvet Cake", category: "Cake", price: 4.50 },
+    { id: "brownie", name: "Salted Caramel Brownie", category: "Brownie", price: 5.50 },
+    { id: "panna_cotta", name: "Vanilla Panna Cotta", category: "Panna Cotta", price: 6.50 }
+  ];
+
+  // Cart state: map of id -> quantity
+  let cart = new Map();
+
+  // Helper: update all UI
+  function renderCart() {
+    const cartContainer = document.getElementById('cartItemsContainer');
+    const orderTotalSpan = document.getElementById('orderTotalPrice');
+    const cartBadge = document.getElementById('cartItemCount');
+
+    let totalItems = 0;
+    let totalPrice = 0;
+    const cartEntries = [];
+
+    for (let [id, qty] of cart.entries()) {
+      if (qty <= 0) {
+        cart.delete(id);
+        continue;
+      }
+      const dessert = dessertsCatalog.find(d => d.id === id);
+      if (!dessert) continue;
+      const itemTotal = dessert.price * qty;
+      totalItems += qty;
+      totalPrice += itemTotal;
+      cartEntries.push({ id, dessert, quantity: qty, lineTotal: itemTotal });
+    }
+
+    cartBadge.textContent = totalItems;
+    orderTotalSpan.textContent = `$${totalPrice.toFixed(2)}`;
+
+    if (cartEntries.length === 0) {
+      cartContainer.innerHTML = `<div class="empty-cart-msg">✨ No treats yet — start adding! ✨</div>`;
+      return;
+    }
+
+    cartContainer.innerHTML = '';
+    cartEntries.forEach(({ id, dessert, quantity, lineTotal }) => {
+      const cartItemDiv = document.createElement('div');
+      cartItemDiv.className = 'cart-item';
+      cartItemDiv.setAttribute('data-id', id);
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'cart-item-info';
+      infoDiv.innerHTML = `
+        <div class="cart-item-title">${dessert.name}</div>
+        <div class="cart-item-meta">$${dessert.price.toFixed(2)} each</div>
+      `;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'cart-item-actions';
+      actionsDiv.innerHTML = `
+        <button class="cart-decr" data-id="${id}">−</button>
+        <span class="cart-item-qty">${quantity}</span>
+        <button class="cart-incr" data-id="${id}">+</button>
+      `;
+
+      const priceSpan = document.createElement('div');
+      priceSpan.className = 'cart-item-price';
+      priceSpan.textContent = `$${lineTotal.toFixed(2)}`;
+
+      cartItemDiv.appendChild(infoDiv);
+      cartItemDiv.appendChild(actionsDiv);
+      cartItemDiv.appendChild(priceSpan);
+      cartContainer.appendChild(cartItemDiv);
+    });
+
+    document.querySelectorAll('.cart-incr').forEach(btn => {
+      btn.removeEventListener('click', incrHandler);
+      btn.addEventListener('click', incrHandler);
+    });
+    document.querySelectorAll('.cart-decr').forEach(btn => {
+      btn.removeEventListener('click', decrHandler);
+      btn.addEventListener('click', decrHandler);
+    });
+  }
+
+  function incrHandler(e) {
+    const btn = e.currentTarget;
+    const dessertId = btn.getAttribute('data-id');
+    if (dessertId) {
+      addToCart(dessertId, 1);
+    }
+  }
+
+  function decrHandler(e) {
+    const btn = e.currentTarget;
+    const dessertId = btn.getAttribute('data-id');
+    if (dessertId) {
+      removeFromCart(dessertId, 1);
+    }
+  }
+
+  function addToCart(dessertId, quantity = 1) {
+    const dessertExists = dessertsCatalog.some(d => d.id === dessertId);
+    if (!dessertExists) return;
+
+    const currentQty = cart.get(dessertId) || 0;
+    const newQty = currentQty + quantity;
+    if (newQty <= 0) {
+      cart.delete(dessertId);
+    } else {
+      cart.set(dessertId, newQty);
+    }
+    renderCart();
+  }
+
+  function removeFromCart(dessertId, quantity = 1) {
+    const currentQty = cart.get(dessertId) || 0;
+    if (currentQty === 0) return;
+    const newQty = currentQty - quantity;
+    if (newQty <= 0) {
+      cart.delete(dessertId);
+    } else {
+      cart.set(dessertId, newQty);
+    }
+    renderCart();
+  }
+
+  function clearCart() {
+    cart.clear();
+    renderCart();
+  }
+
+  function buildDessertsMenu() {
+    const grid = document.getElementById('dessertsGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    dessertsCatalog.forEach(dessert => {
+      const card = document.createElement('div');
+      card.className = 'dessert-card';
+
+      const categorySpan = document.createElement('div');
+      categorySpan.className = 'dessert-category';
+      categorySpan.textContent = dessert.category;
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'dessert-name';
+      nameEl.textContent = dessert.name;
+
+      const priceEl = document.createElement('div');
+      priceEl.className = 'dessert-price';
+      priceEl.textContent = `$${dessert.price.toFixed(2)}`;
+
+      const addButton = document.createElement('button');
+      addButton.className = 'add-btn';
+      addButton.innerHTML = `➕ Add to Cart`;
+      addButton.setAttribute('data-id', dessert.id);
+
+      addButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        addToCart(dessert.id, 1);
+        addButton.style.transform = 'scale(0.96)';
+        setTimeout(() => { addButton.style.transform = ''; }, 120);
+      });
+
+      card.appendChild(categorySpan);
+      card.appendChild(nameEl);
+      card.appendChild(priceEl);
+      card.appendChild(addButton);
+      grid.appendChild(card);
+    });
+  }
+
+  function confirmOrder() {
+    if (cart.size === 0) {
+      alert("✨ Your cart is empty — add some delicious desserts first! ✨");
+      return;
+    }
+
+    let orderLines = [];
+    let grandTotal = 0;
+    for (let [id, qty] of cart.entries()) {
+      const dessert = dessertsCatalog.find(d => d.id === id);
+      if (dessert && qty > 0) {
+        const lineTotal = dessert.price * qty;
+        grandTotal += lineTotal;
+        orderLines.push(`${dessert.name}  ${qty}x @ $${dessert.price.toFixed(2)}  $${lineTotal.toFixed(2)}`);
+      }
+    }
+    const summaryMessage = `🍰 ORDER CONFIRMED 🍰\n\n${orderLines.join('\n')}\n\n━━━━━━━━━━━━━━━━\nOrder Total: $${grandTotal.toFixed(2)}\n🌱 Carbon-neutral delivery included.\n\nThank you for your order! 🧁`;
+    alert(summaryMessage);
+    
+    clearCart();
+  }
+
+  function loadDemoCartFromDesign() {
+    cart.clear();
+    addToCart('tiramisu', 1);
+    addToCart('creme_brulee', 4);
+    addToCart('panna_cotta', 2);
+    renderCart();
+  }
+
+  function init() {
+    buildDessertsMenu();
+    loadDemoCartFromDesign();
+    const confirmBtn = document.getElementById('confirmOrderBtn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', confirmOrder);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
